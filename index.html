@@ -569,7 +569,8 @@
         }
 
         const entryMatch = block.match(/ENTRADA\s+([^
-C]+?)(?=Características|ESPECIE|$)/i);
+
+C]+?)(?=Características|ESPECIE|$)/i);
         const entryParsed = entryMatch ? parseSpanishDate(entryMatch[1]) : { iso: "", raw: "No detectada" };
 
         const speciesMatch = block.match(/ESPECIE:\s*([A-ZÁÉÍÓÚ]+)/i);
@@ -577,13 +578,17 @@
         const species = rawSp.includes("FELIN") ? "Felina" : rawSp.includes("CANIN") ? "Canina" : defaultSpecies;
 
         const breedMatch = block.match(/RAZA:\s*([^
-]+?)(?=EDAD:|SEXO:|COLOR:|De lunes|$)/i);
+
+]+?)(?=EDAD:|SEXO:|COLOR:|De lunes|$)/i);
         const ageMatch = block.match(/EDAD:\s*([^
-]+?)(?=SEXO:|COLOR:|De lunes|$)/i);
+
+]+?)(?=SEXO:|COLOR:|De lunes|$)/i);
         const sexMatch = block.match(/SEXO:\s*([^
-]+?)(?=COLOR:|De lunes|$)/i);
+
+]+?)(?=COLOR:|De lunes|$)/i);
         const colorMatch = block.match(/COLOR:\s*([^
-]+?)(?=De lunes|Para más|$)/i);
+
+]+?)(?=De lunes|Para más|$)/i);
 
         found.push({
           id,
