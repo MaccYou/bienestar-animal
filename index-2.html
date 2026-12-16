@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Adopción - Área del Bienestar Animal Utrera</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-in: #dcfce7;
+      --accent-in-text: #166534;
+      --accent-pub: #dbeafe;
+      --accent-pub-text: #1e40af;
+      --dog-bg: #fef3c7;
+      --dog-text: #92400e;
+      --cat-bg: #f3e8ff;
+      --cat-text: #6b21a8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 { font-size: 1.5rem; color: var(--primary); }
+    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .sync-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .stat-label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="text"], select, textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="text"] { flex: 1; min-width: 220px; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-dog { background: var(--dog-bg); color: var(--dog-text); }
+    .badge-cat { background: var(--cat-bg); color: var(--cat-text); }
+    .badge-in { background: var(--accent-in); color: var(--accent-in-text); font-weight: 700; }
+    .badge-pub { background: var(--accent-pub); color: var(--accent-pub-text); font-weight: 700; }
+    .badge-page { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .page-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+    .page-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    textarea { width: 100%; min-height: 180px; font-family: monospace; margin: 12px 0; }
+    .status-msg { margin-top: 10px; font-size: 0.9rem; font-weight: 600; }
+    .info-note { font-size: 0.85rem; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Monitor de Animales en Adopción — Utrera</h1>
+        <p>Comparativa de fecha de entrada en centro (Sportdog) y fecha de publicación oficial</p>
+        <div id="data-source-badge" class="sync-badge">Inicializando catálogo...</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="loadRemoteJson(true)">Recargar data.json</button>
+        <button class="btn" onclick="exportCSV()">Descargar CSV</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-list', this)">Listado y Paginación</button>
+      <button class="tab-btn" onclick="switchTab('tab-extract', this)">Extraer / Actualizar Manualmente</button>
+    </div>
+
+    <!-- PANEL 1: LISTADO -->
+    <div id="tab-list" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Registros</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Perros (Canina)</div>
+          <div class="stat-value" id="stat-dogs">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gatos (Felina)</div>
+          <div class="stat-value" id="stat-cats">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Páginas Indexadas</div>
+          <div class="stat-value" id="stat-pages">0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="search-input" placeholder="Buscar por N.º registro, raza, sexo o color..." oninput="resetAndRender()" />
+        <select id="species-filter" onchange="resetAndRender()">
+          <option value="ALL">Todas las especies</option>
+          <option value="Canina">Perros (Canina)</option>
+          <option value="Felina">Gatos (Felina)</option>
+        </select>
+        <select id="page-filter" onchange="resetAndRender()">
+          <option value="ALL">Todas las páginas de origen</option>
+        </select>
+        <select id="sort-select" onchange="resetAndRender()">
+          <option value="default">Orden original</option>
+          <option value="entry-desc">Entrada más reciente</option>
+          <option value="entry-asc">Entrada más antigua (mayor estancia)</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N.º Registro</th>
+              <th>Especie</th>
+              <th>Raza / Edad</th>
+              <th>Sexo / Color</th>
+              <th>Fecha Entrada Centro</th>
+              <th>Fecha Publicación</th>
+              <th>Diferencia</th>
+              <th>Pág.</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <div id="pagination-info" style="font-size:0.9rem; color:var(--muted);"></div>
+        <div class="page-buttons" id="pagination-buttons"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: EXTRACTOR -->
+    <div id="tab-extract" class="tab-panel">
+      <div class="card-box">
+        <h3>1. Sincronización con GitHub Actions (data.json)</h3>
+        <p style="font-size:0.92rem; color:var(--muted); margin:8px 0 14px;">
+          Si el servidor municipal bloquea las consultas automáticas desde GitHub, la web usará automáticamente los datos guardados o los que pegues en el extractor manual inferior.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="loadRemoteJson(true)">Sincronizar con data.json ahora</button>
+          <button class="btn btn-secondary" onclick="resetDatabase()">Restaurar base precargada</button>
+        </div>
+        <div id="fetch-status" class="status-msg"></div>
+      </div>
+
+      <div class="card-box">
+        <h3>2. Extractor Manual (Copiar y Pegar desde el Navegador)</h3>
+        <p style="font-size:0.92rem; color:var(--muted); margin-top:6px;">
+          Abre la página de perros o gatos en adopción en otra pestaña, pulsa <strong>Ctrl+A</strong> y <strong>Ctrl+C</strong> para copiar todo el contenido y pégalo aquí:
+        </p>
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+          <select id="manual-species">
+            <option value="Canina">Especie: Canina (Perros)</option>
+            <option value="Felina">Especie: Felina (Gatos)</option>
+          </select>
+          <input type="text" id="manual-page-num" placeholder="N.º de página (ej. 2)" style="max-width:180px;" />
+        </div>
+        <textarea id="raw-input" placeholder="Pega aquí el contenido copiado de la página del Área del Bienestar Animal..."></textarea>
+        <button class="btn" onclick="parsePastedText()">Extraer y Añadir Registros</button>
+        <div id="parse-status" class="status-msg"></div>
+      </div>
+    </div>
+
+    <p class="info-note">
+      Contacto oficial del centro: Teléfonos 955 990 056 / 608 208 981 / 696 980 811 | Correo: bienestaranimal@utrera.org | Horario: Lunes a jueves de 10:00 a 13:00 y de 17:00 a 19:00; viernes de 10:00 a 13:00.
+    </p>
+  </div>
+
+  <script>
+    const FALLBACK_DATA = [
+      { id: "0157", species: "Canina", breed: "Cruzado", age: "Adulto", sex: "Hembra", color: "Marrón", entryDate: "2026-12-09", entryRaw: "09/12/2026", pubDate: "2026-12-11", pubRaw: "11/12/2026", page: 1 },
+      { id: "0141", species: "Canina", breed: "Mastín", age: "Adulto", sex: "Hembra", color: "Blanco y Marrón", entryDate: "2026-12-03", entryRaw: "03/12/2026", pubDate: "2026-12-11", pubRaw: "11/12/2026", page: 1 },
+      { id: "201026-U2", species: "Canina", breed: "Cruzado", age: "Adulto", sex: "Macho", color: "Marrón", entryDate: "2026-10-20", entryRaw: "20/10/2026", pubDate: "2026-11-20", pubRaw: "20/11/2026", page: 1 },
+      { id: "201026-U1", species: "Canina", breed: "Cruzado", age: "Adulto", sex: "Macho", color: "Marrón", entryDate: "2026-10-20", entryRaw: "20/10/2026", pubDate: "2026-11-20", pubRaw: "20/11/2026", page: 1 },
+      { id: "7900", species: "Canina", breed: "Pastor Belga Malinois", age: "Adulto", sex: "Macho", color: "Negro y Fuego", entryDate: "2026-06-23", entryRaw: "23/06/2026", pubDate: "2026-11-20", pubRaw: "20/11/2026", page: 1 },
+      { id: "7368", species: "Canina", breed: "Pastor Alemán", age: "Adulto", sex: "Macho", color: "Negro y Fuego", entryDate: "2026-01-08", entryRaw: "08/01/2026", pubDate: "2026-11-20", pubRaw: "20/11/2026", page: 1 },
+      { id: "8116", species: "Canina", breed: "Cruzado-Podenco", age: "Adulto", sex: "Macho", color: "Blanco y Marrón", entryDate: "2026-09-15", entryRaw: "15/09/2026", pubDate: "2026-09-24", pubRaw: "24/09/2026", page: 2 },
+      { id: "8030", species: "Canina", breed: "Cruzado-Labrador", age: "Adulto", sex: "Macho", color: "No especificado", entryDate: "2026-08-04", entryRaw: "04/08/2026", pubDate: "2026-08-19", pubRaw: "19/08/2026", page: 2 },
+      { id: "7740", species: "Canina", breed: "Cruzado-Pinscher", age: "Adulto", sex: "Macho", color: "Negro y Fuego", entryDate: "2026-05-04", entryRaw: "04/05/2026", pubDate: "2026-06-18", pubRaw: "18/06/2026", page: 3 },
+      { id: "7940", species: "Canina", breed: "Cruzado-Braco", age: "Cachorro", sex: "Hembra", color: "Marrón", entryDate: "2026-07-04", entryRaw: "04/07/2026", pubDate: "2026-07-08", pubRaw: "08/07/2026", page: 4 },
+      { id: "7741", species: "Canina", breed: "Cruzado", age: "Joven", sex: "Macho", color: "Tricolor", entryDate: "2026-05-04", entryRaw: "04/05/2026", pubDate: "2026-06-03", pubRaw: "03/06/2026", page: 6 },
+      { id: "7346", species: "Canina", breed: "Cruzado-Bodeguero", age: "Adulto", sex: "Macho", color: "Negro y Fuego", entryDate: "2026-01-01", entryRaw: "01/01/2026", pubDate: "2026-01-08", pubRaw: "08/01/2026", page: 7 },
+      { id: "7926", species: "Felina", breed: "Europeo", age: "Cachorro", sex: "Macho", color: "Negro", entryDate: "2026-06-30", entryRaw: "30/06/2026", pubDate: "2026-07-03", pubRaw: "03/07/2026", page: 1 },
+      { id: "7925", species: "Felina", breed: "Europeo", age: "Cachorro", sex: "Macho", color: "Negro", entryDate: "2026-06-30", entryRaw: "30/06/2026", pubDate: "2026-07-03", pubRaw: "03/07/2026", page: 1 },
+      { id: "7924", species: "Felina", breed: "Europeo", age: "Cachorro", sex: "Hembra", color: "Negro", entryDate: "2026-06-30", entryRaw: "30/06/2026", pubDate: "2026-07-03", pubRaw: "03/07/2026", page: 1 },
+      { id: "7889", species: "Felina", breed: "Europeo", age: "Cachorro", sex: "Macho", color: "Negro y Blanco", entryDate: "2026-06-18", entryRaw: "18/06/2026", pubDate: "2026-06-26", pubRaw: "26/06/2026", page: 1 },
+      { id: "7838", species: "Felina", breed: "Europeo", age: "Cachorro", sex: "Hembra", color: "Negro", entryDate: "2026-05-28", entryRaw: "28/05/2026", pubDate: "2026-06-18", pubRaw: "18/06/2026", page: 1 },
+      { id: "7799", species: "Felina", breed: "Europeo", age: "Adulto", sex: "Hembra", color: "Negro", entryDate: "2026-06-19", entryRaw: "19/06/2026", pubDate: "2026-06-16", pubRaw: "16/06/2026", page: 1 },
+      { id: "190526-U1", species: "Felina", breed: "Siamés", age: "Cachorro", sex: "Macho", color: "Gris", entryDate: "2026-05-19", entryRaw: "19/05/2026", pubDate: "2026-06-03", pubRaw: "03/06/2026", page: 2 },
+      { id: "7794", species: "Felina", breed: "Europeo", age: "Adulto", sex: "Macho", color: "Blanco y Atigrado", entryDate: "2026-05-18", entryRaw: "18/05/2026", pubDate: "2026-05-20", pubRaw: "20/05/2026", page: 2 },
+      { id: "6392", species: "Felina", breed: "Europeo Común", age: "Joven", sex: "Macho", color: "Atigrado", entryDate: "2025-06-17", entryRaw: "17/06/2025", pubDate: "2025-06-20", pubRaw: "20/06/2025", page: 3 },
+      { id: "5382", species: "Felina", breed: "Europeo Común", age: "2 meses", sex: "Macho", color: "Blanco y Rubio", entryDate: "2024-11-27", entryRaw: "27/11/2024", pubDate: "2024-12-11", pubRaw: "11/12/2024", page: 6 }
+    ];
+
+    let animals = [...FALLBACK_DATA];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 10;
+
+    const MONTHS = {
+      enero: "01", febrero: "02", marzo: "03", abril: "04", mayo: "05", junio: "06",
+      julio: "07", agosto: "08", septiembre: "09", octubre: "10", noviembre: "11", diciembre: "12",
+      ene: "01", feb: "02", mar: "03", abr: "04", may: "05", jun: "06",
+      jul: "07", ago: "08", sep: "09", oct: "10", nov: "11", dic: "12"
+    };
+
+    function setSourceBadge(text, isRemote) {
+      const badge = document.getElementById("data-source-badge");
+      badge.textContent = text;
+      badge.style.background = isRemote ? "#dcfce7" : "#f1f5f9";
+      badge.style.color = isRemote ? "#166534" : "#334155";
+    }
+
+    async function loadRemoteJson(manualTrigger = false) {
+      const statusEl = document.getElementById("fetch-status");
+      if (manualTrigger) statusEl.textContent = "Buscando data.json...";
+
+      // Pintado inmediato para evitar que la interfaz quede bloqueada
+      const cached = localStorage.getItem("utrera_animals_db");
+      if (cached) {
+        try {
+          const parsedCache = JSON.parse(cached);
+          if (Array.isArray(parsedCache) && parsedCache.length > 0) {
+            animals = parsedCache;
+          }
+        } catch (e) {}
+      }
+      updatePageFilterOptions();
+      render();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error("Archivo no encontrado");
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          animals = data;
+          localStorage.setItem("utrera_animals_db", JSON.stringify(animals));
+          setSourceBadge(`Conectado a data.json (${animals.length} registros)`, true);
+          if (manualTrigger) statusEl.textContent = `Sincronizado: ${animals.length} registros cargados desde data.json.`;
+          updatePageFilterOptions();
+          resetAndRender();
+          return;
+        }
+        throw new Error("data.json vacío");
+      } catch (err) {
+        clearTimeout(timeoutId);
+        setSourceBadge(`Base local activa (${animals.length} registros)`, false);
+        if (manualTrigger) {
+          statusEl.textContent = "data.json está vacío o aún no existe. Si el servidor municipal bloquea GitHub Actions, usa el extractor manual de abajo.";
+        }
+      }
+    }
+
+    function resetDatabase() {
+      animals = [...FALLBACK_DATA];
+      localStorage.setItem("utrera_animals_db", JSON.stringify(animals));
+      setSourceBadge(`Base precargada restaurada (${animals.length} registros)`, false);
+      document.getElementById("fetch-status").textContent = "Base de datos local restaurada.";
+      updatePageFilterOptions();
+      resetAndRender();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function updatePageFilterOptions() {
+      const select = document.getElementById("page-filter");
+      const currentVal = select.value;
+      const pages = [...new Set(animals.map(a => a.page))].sort((a, b) => a - b);
+      select.innerHTML = '<option value="ALL">Todas las páginas de origen</option>';
+      pages.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = `Página ${p}`;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function calcDayDiff(entryIso, pubIso) {
+      if (!entryIso || !pubIso) return "—";
+      const d1 = new Date(entryIso);
+      const d2 = new Date(pubIso);
+      if (isNaN(d1) || isNaN(d2)) return "—";
+      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      return diff >= 0 ? `${diff} días` : `${diff} días (revisar)`;
+    }
+
+    function getFilteredData() {
+      const q = document.getElementById("search-input").value.toLowerCase().trim();
+      const sp = document.getElementById("species-filter").value;
+      const pg = document.getElementById("page-filter").value;
+      const sort = document.getElementById("sort-select").value;
+
+      let list = animals.filter(item => {
+        const matchSpecies = sp === "ALL" || item.species === sp;
+        const matchPage = pg === "ALL" || String(item.page) === pg;
+        const hay = `${item.id} ${item.breed} ${item.sex} ${item.color} ${item.age}`.toLowerCase();
+        const matchQuery = !q || hay.includes(q);
+        return matchSpecies && matchPage && matchQuery;
+      });
+
+      if (sort === "entry-desc") {
+        list.sort((a, b) => (b.entryDate || "").localeCompare(a.entryDate || ""));
+      } else if (sort === "entry-asc") {
+        list.sort((a, b) => (a.entryDate || "").localeCompare(b.entryDate || ""));
+      }
+      return list;
+    }
+
+    function resetAndRender() {
+      currentPage = 1;
+      render();
+    }
+
+    function render() {
+      const filtered = getFilteredData();
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      document.getElementById("stat-total").textContent = animals.length;
+      document.getElementById("stat-dogs").textContent = animals.filter(a => a.species === "Canina").length;
+      document.getElementById("stat-cats").textContent = animals.filter(a => a.species === "Felina").length;
+      document.getElementById("stat-pages").textContent = new Set(animals.map(a => a.page)).size;
+
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const slice = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+
+      if (slice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">No se encontraron registros con los filtros actuales.</td></tr>';
+      } else {
+        slice.forEach(item => {
+          const tr = document.createElement("tr");
+          const spBadge = item.species === "Canina"
+            ? '<span class="badge badge-dog">Canina</span>'
+            : '<span class="badge badge-cat">Felina</span>';
+
+          tr.innerHTML = `
+            <td><strong>N.º ${item.id}</strong></td>
+            <td>${spBadge}</td>
+            <td>${item.breed}<br><small style="color:var(--muted);">${item.age}</small></td>
+            <td>${item.sex}<br><small style="color:var(--muted);">${item.color}</small></td>
+            <td><span class="badge badge-in">${item.entryRaw}</span></td>
+            <td><span class="badge badge-pub">${item.pubRaw}</span></td>
+            <td>${calcDayDiff(item.entryDate, item.pubDate)}</td>
+            <td><span class="badge badge-page">Pág. ${item.page}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("pagination-info").textContent =
+        `Mostrando ${totalItems === 0 ? 0 : start + 1}–${Math.min(start + ITEMS_PER_PAGE, totalItems)} de ${totalItems} registros`;
+
+      const btnWrap = document.getElementById("pagination-buttons");
+      btnWrap.innerHTML = "";
+      for (let i = 1; i <= totalPages; i++) {
+        const b = document.createElement("button");
+        b.className = "page-btn" + (i === currentPage ? " active" : "");
+        b.textContent = i;
+        b.onclick = () => { currentPage = i; render(); };
+        btnWrap.appendChild(b);
+      }
+    }
+
+    function parseSpanishDate(str) {
+      if (!str) return { iso: "", raw: "No especificada" };
+      const clean = str.toLowerCase().replace(/de\s+/g, " ").trim();
+      const slashMatch = clean.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+      if (slashMatch) {
+        const d = slashMatch[1].padStart(2, "0");
+        const m = slashMatch[2].padStart(2, "0");
+        const y = slashMatch[3].length === 2 ? "20" + slashMatch[3] : slashMatch[3];
+        return { iso: `${y}-${m}-${d}`, raw: `${d}/${m}/${y}` };
+      }
+      const textMatch = clean.match(/(\d{1,2})\s+([a-záéíóú]+)\s+(\d{4})/);
+      if (textMatch) {
+        const d = textMatch[1].padStart(2, "0");
+        const mName = textMatch[2].slice(0, 3);
+        const m = MONTHS[textMatch[2]] || MONTHS[mName] || "01";
+        const y = textMatch[3];
+        return { iso: `${y}-${m}-${d}`, raw: `${d}/${m}/${y}` };
+      }
+      return { iso: "", raw: str };
+    }
+
+    function extractRecordsFromText(text, defaultSpecies, pageNum) {
+      const blocks = text.split(/¡Necesito un hogar!/i).slice(1);
+      const found = [];
+
+      blocks.forEach(block => {
+        const idMatch = block.match(/N\.?[º°]?\s*([A-Za-z0-9\-]+)/i);
+        const id = idMatch ? idMatch[1].trim() : null;
+        if (!id) return;
+
+        const pubMatch = block.match(/\|\s*([A-Za-z]{3}\s+\d{1,2},\s+\d{4})/i);
+        let pubParsed = { iso: "", raw: "No detectada" };
+        if (pubMatch) {
+          const parts = pubMatch[1].replace(",", "").split(/\s+/);
+          const m = MONTHS[parts[0].toLowerCase()] || "01";
+          const d = parts[1].padStart(2, "0");
+          const y = parts[2];
+          pubParsed = { iso: `${y}-${m}-${d}`, raw: `${d}/${m}/${y}` };
+        }
+
+        const entryMatch = block.match(/ENTRADA\s+([^
+C]+?)(?=Características|ESPECIE|$)/i);
+        const entryParsed = entryMatch ? parseSpanishDate(entryMatch[1]) : { iso: "", raw: "No detectada" };
+
+        const speciesMatch = block.match(/ESPECIE:\s*([A-ZÁÉÍÓÚ]+)/i);
+        const rawSp = speciesMatch ? speciesMatch[1].toUpperCase() : "";
+        const species = rawSp.includes("FELIN") ? "Felina" : rawSp.includes("CANIN") ? "Canina" : defaultSpecies;
+
+        const breedMatch = block.match(/RAZA:\s*([^
+]+?)(?=EDAD:|SEXO:|COLOR:|De lunes|$)/i);
+        const ageMatch = block.match(/EDAD:\s*([^
+]+?)(?=SEXO:|COLOR:|De lunes|$)/i);
+        const sexMatch = block.match(/SEXO:\s*([^
+]+?)(?=COLOR:|De lunes|$)/i);
+        const colorMatch = block.match(/COLOR:\s*([^
+]+?)(?=De lunes|Para más|$)/i);
+
+        found.push({
+          id,
+          species,
+          breed: breedMatch ? breedMatch[1].trim() : "No especificada",
+          age: ageMatch ? ageMatch[1].trim() : "No especificada",
+          sex: sexMatch ? sexMatch[1].trim() : "No especificado",
+          color: colorMatch ? colorMatch[1].trim() : "No especificado",
+          entryDate: entryParsed.iso,
+          entryRaw: entryParsed.raw,
+          pubDate: pubParsed.iso,
+          pubRaw: pubParsed.raw,
+          page: pageNum
+        });
+      });
+      return found;
+    }
+
+    function parsePastedText() {
+      const raw = document.getElementById("raw-input").value;
+      const species = document.getElementById("manual-species").value;
+      const pageNum = parseInt(document.getElementById("manual-page-num").value, 10) || 1;
+      const status = document.getElementById("parse-status");
+
+      if (!raw.trim()) {
+        status.textContent = "Pega primero el texto o HTML de la página.";
+        return;
+      }
+
+      const tempDiv = document.createElement("div");
+      tempDiv.innerHTML = raw;
+      const plainText = tempDiv.textContent || tempDiv.innerText || raw;
+
+      const records = extractRecordsFromText(plainText, species, pageNum);
+      if (records.length === 0) {
+        status.textContent = "No se detectaron fichas con el formato esperado ('¡Necesito un hogar! N.º ...').";
+        return;
+      }
+
+      let added = 0;
+      records.forEach(nr => {
+        const idx = animals.findIndex(a => a.id === nr.id);
+        if (idx >= 0) animals[idx] = nr;
+        else { animals.unshift(nr); added++; }
+      });
+
+      localStorage.setItem("utrera_animals_db", JSON.stringify(animals));
+      updatePageFilterOptions();
+      render();
+      status.textContent = `Procesadas ${records.length} fichas (${added} nuevas añadidas).`;
+    }
+
+    function exportCSV() {
+      const rows = getFilteredData();
+      const headers = ["Registro", "Especie", "Raza", "Edad", "Sexo", "Color", "Fecha_Entrada_Centro", "Fecha_Publicacion", "Dias_Diferencia", "Pagina"];
+      const csvLines = [headers.join(",")];
+
+      rows.forEach(r => {
+        const line = [
+          `"${r.id}"`,
+          `"${r.species}"`,
+          `"${r.breed}"`,
+          `"${r.age}"`,
+          `"${r.sex}"`,
+          `"${r.color}"`,
+          `"${r.entryRaw}"`,
+          `"${r.pubRaw}"`,
+          `"${calcDayDiff(r.entryDate, r.pubDate)}"`,
+          r.page
+        ];
+        csvLines.push(line.join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "animales_adopcion_utrera.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadRemoteJson(false);
+  </script>
+</body>
+</html>
