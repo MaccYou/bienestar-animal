@@ -2,16 +2,16 @@
   {
     "id": "ecesito",
     "species": "Canina",
-    "breed": "CRUZADO",
-    "age": "ADULTO",
+    "breed": "MALINOIS",
+    "age": "ADULTO (3 AÑOS)",
     "sex": "HEMBRA",
-    "color": "MARRÓN",
-    "entryDate": "2026-12-09",
-    "entryRaw": "09/12/2026",
-    "pubDate": "2026-12-11",
-    "pubRaw": "11/12/2026",
+    "color": "NEGRO Y MARRÓN",
+    "entryDate": "2026-12-19",
+    "entryRaw": "19/12/2026",
+    "pubDate": "2026-12-22",
+    "pubRaw": "22/12/2026",
     "page": 1,
-    "image": "https://bienestaranimal.utrera.org/wp-content/uploads/2026/12/image-1.png"
+    "image": "https://bienestaranimal.utrera.org/wp-content/uploads/2026/12/image-4.png"
   },
   {
     "id": "ecesitamos",
@@ -24,7 +24,7 @@
     "entryRaw": "01/03/2025",
     "pubDate": "2025-03-06",
     "pubRaw": "06/03/2025",
-    "page": 14,
+    "page": 15,
     "image": "https://bienestaranimal.utrera.org/wp-content/uploads/2025/03/image.png"
   },
   {
@@ -52,7 +52,7 @@
     "entryRaw": "22/07/2022",
     "pubDate": "2022-10-27",
     "pubRaw": "27/10/2022",
-    "page": 27,
+    "page": 28,
     "image": "https://bienestaranimal.utrera.org/wp-content/uploads/2022/10/Foto-Registro-no-8576.png"
   },
   {
